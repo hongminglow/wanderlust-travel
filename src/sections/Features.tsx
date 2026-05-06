@@ -1,5 +1,7 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { Route, Globe, Headphones, BadgeCheck } from 'lucide-react';
 import Animated from '../components/Animated';
+import { useScrollAnimation } from '../hooks/useScrollAnimation';
 
 const features = [
   {
@@ -25,10 +27,31 @@ const features = [
 ];
 
 export default function Features() {
+  const shouldReduceMotion = useReducedMotion();
+  const { ref: headerRef, isInView: headerInView } = useScrollAnimation(0.5);
+
+  const headerVariants = {
+    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: shouldReduceMotion ? 0.25 : 0.6,
+        ease: [0.22, 1, 0.36, 1] as const,
+      },
+    },
+  };
+
   return (
     <section id="features" className="py-20 px-4 md:px-8">
       <div className="mx-auto max-w-7xl">
-        <Animated className="mb-12 text-center">
+        <motion.div
+          ref={headerRef}
+          className="mb-12 text-center"
+          variants={headerVariants}
+          initial="hidden"
+          animate={headerInView ? 'visible' : 'hidden'}
+        >
           <span className="mb-3 inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary dark:bg-primary/20">
             Why Wanderlust
           </span>
@@ -38,22 +61,43 @@ export default function Features() {
           <p className="mx-auto mt-4 max-w-2xl text-lg text-text-muted">
             We handle the details so you can focus on the moments that matter most.
           </p>
-        </Animated>
+        </motion.div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature, i) => {
+          {features.map((feature, index) => {
             const Icon = feature.icon;
             return (
-              <Animated key={feature.title} delay={i * 100}>
-                <div
-                  className="rounded-2xl border border-white/10 bg-surface p-6 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg dark:border-white/5"
+              <Animated
+                key={feature.title}
+                className="h-full"
+                delay={index * 80}
+                direction="up"
+                amount={0.35}
+              >
+                <motion.div
+                  whileHover={
+                    shouldReduceMotion
+                      ? undefined
+                      : {
+                          y: -6,
+                          transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] as const },
+                        }
+                  }
+                  className="h-full rounded-2xl border border-white/10 bg-surface p-6 text-center shadow-sm transition-shadow hover:shadow-lg dark:border-white/5"
                 >
-                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 dark:bg-primary/20">
+                  <motion.div
+                    className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 dark:bg-primary/20"
+                    whileHover={
+                      shouldReduceMotion
+                        ? undefined
+                        : { scale: 1.1, rotate: 5, transition: { duration: 0.3 } }
+                    }
+                  >
                     <Icon className="h-7 w-7 text-primary" aria-hidden="true" />
-                  </div>
+                  </motion.div>
                   <h3 className="font-outfit text-lg font-semibold text-text">{feature.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-text-muted">{feature.description}</p>
-                </div>
+                </motion.div>
               </Animated>
             );
           })}

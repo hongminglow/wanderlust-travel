@@ -1,5 +1,7 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { Palmtree, Church, Landmark, TentTree, Waves, Building2 } from 'lucide-react';
 import Animated from '../components/Animated';
+import { useScrollAnimation } from '../hooks/useScrollAnimation';
 
 const destinations = [
   {
@@ -53,10 +55,31 @@ const destinations = [
 ];
 
 export default function Destinations() {
+  const shouldReduceMotion = useReducedMotion();
+  const { ref: headerRef, isInView: headerInView } = useScrollAnimation(0.5);
+
+  const headerVariants = {
+    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: shouldReduceMotion ? 0.25 : 0.6,
+        ease: [0.22, 1, 0.36, 1] as const,
+      },
+    },
+  };
+
   return (
     <section id="destinations" className="py-20 px-4 md:px-8">
       <div className="mx-auto max-w-7xl">
-        <Animated className="mb-12 text-center">
+        <motion.div
+          ref={headerRef}
+          className="mb-12 text-center"
+          variants={headerVariants}
+          initial="hidden"
+          animate={headerInView ? 'visible' : 'hidden'}
+        >
           <span className="mb-3 inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary dark:bg-primary/20">
             Popular Destinations
           </span>
@@ -66,18 +89,29 @@ export default function Destinations() {
           <p className="mx-auto mt-4 max-w-2xl text-lg text-text-muted">
             Hand-picked locations that promise wonder, relaxation, and unforgettable stories.
           </p>
-        </Animated>
+        </motion.div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {destinations.map((dest, i) => {
+          {destinations.map((dest, index) => {
             const Icon = dest.icon;
             return (
-              <Animated key={dest.name} delay={i * 100}>
-                <div
-                  className="group relative overflow-hidden rounded-2xl border border-white/10 bg-surface p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg dark:border-white/5"
+              <Animated
+                key={dest.name}
+                className="h-full"
+                delay={index * 80}
+                direction="up"
+                amount={0.35}
+              >
+                <motion.div
+                  whileHover={
+                    shouldReduceMotion
+                      ? undefined
+                      : { y: -8, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] as const } }
+                  }
+                  className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-surface p-6 shadow-sm transition-shadow hover:shadow-lg dark:border-white/5"
                 >
                   <div
-                    className={`absolute inset-0 -z-10 bg-gradient-to-br ${dest.gradient} opacity-0 transition-opacity group-hover:opacity-100`}
+                    className={`absolute inset-0 -z-10 bg-gradient-to-br ${dest.gradient} opacity-0 transition-opacity duration-500 group-hover:opacity-100`}
                   />
                   <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-background dark:bg-white/5">
                     <Icon className={`h-6 w-6 ${dest.iconColor}`} aria-hidden="true" />
@@ -85,7 +119,7 @@ export default function Destinations() {
                   <h3 className="font-outfit text-xl font-semibold text-text">{dest.name}</h3>
                   <p className="mt-1 text-sm font-medium text-primary">{dest.country}</p>
                   <p className="mt-3 text-sm leading-relaxed text-text-muted">{dest.description}</p>
-                </div>
+                </motion.div>
               </Animated>
             );
           })}
